@@ -2,15 +2,30 @@
 
 Control horari personal en HH:MM. Inclou una calculadora setmanal, un calendari anual amb festius i marques (AP, VAC, +FLEX, COMPENSA FLEX, +EXTRA, COMPENSA EXTRA, MALALTIA) i comptadors amb saldo inicial i saldo actual.
 
-Tota l'app és un sol fitxer: `index.html`. No cal instal·lar res.
+Tota l'app és un sol fitxer: `CronoGems.html`. Les dades es desen en un fitxer `.json` al teu OneDrive.
 
-## Com tenir-la al OneDrive amb un accés directe (Windows)
+## Instal·lar-la com una app (Windows)
 
-1. **Descarrega `index.html`.** A GitHub, obre el fitxer `index.html` i prem el botó de descàrrega (la fletxa avall, «Download raw file»).
-2. **Desa-la al OneDrive.** Crea una carpeta, per exemple `OneDrive\CronoGems`, i hi deixes el fitxer. Si vols, pots canviar-li el nom a `CronoGems.html`.
-3. **Fes que sempre estigui disponible.** Clic dret a la carpeta `CronoGems` i tria **«Mantén sempre en aquest dispositiu»**. Així s'obre encara que no hi hagi connexió. Ocupa menys d'1 MB.
-4. **Crea l'accés directe.** Clic dret al fitxer, **Mostra més opcions → Envia a → Escriptori (crea un accés directe)**. Pots canviar el nom de l'accés directe a «CronoGems .:».
-5. **Obre-la amb Edge o Chrome.** Si s'obre amb un altre navegador: clic dret al fitxer, **Obre amb → Microsoft Edge**, i marca que ho faci sempre.
+1. **Descarrega-ho tot.** A GitHub, prem el botó verd **Code** i tria **Download ZIP**.
+2. **Desa-ho al OneDrive.** Obre el ZIP i copia aquests tres fitxers a una carpeta del OneDrive, per exemple `OneDrive\CronoGems`:
+   - `CronoGems.html` (l'app)
+   - `CronoGems.ico` (la icona)
+   - `INSTAL-LAR CronoGems.bat` i `Crear-acces-directe.ps1` (l'instal·lador)
+3. **Fes-hi doble clic a `INSTAL-LAR CronoGems.bat`.** Et crea l'accés directe **CronoGems** a l'escriptori i al menú Inici, amb la icona del rellotge de sorra. L'app s'obre en una finestra pròpia, sense pestanyes ni barra d'adreces. Si Windows mostra un avís blau, prem **Més informació → Executa igualment**.
+4. **Opcional:** obre CronoGems, fes clic dret a la icona de la barra de tasques i tria **Ancora a la barra de tasques**.
+5. Clic dret a la carpeta del OneDrive i tria **«Mantén sempre en aquest dispositiu»**, perquè s'obri encara que no hi hagi connexió.
+
+Si et canvien l'ordinador, torna a fer doble clic a l'instal·lador des del OneDrive.
+
+### Si a la feina no et deixen executar l'instal·lador
+
+Pots crear l'accés directe a mà:
+
+1. Clic dret a l'escriptori → **Nou → Drecera**.
+2. A «Escriu la ubicació de l'element», enganxa aquesta línia canviant el camí pel de la teva carpeta (fes servir barres `/`):
+   `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file:///C:/Users/EL_TEU_USUARI/OneDrive/CronoGems/CronoGems.html"`
+3. Posa-li de nom **CronoGems** i prem **Finalitza**.
+4. Clic dret a la drecera → **Propietats → Canvia la icona… → Navega** i tria `CronoGems.ico` de la carpeta del OneDrive.
 
 ## On es desen les dades
 
