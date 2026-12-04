@@ -255,7 +255,9 @@ async function pickOpen(){try{const[h]=await showOpenFilePicker(PICK);await useH
 async function pickNew(){try{const h=await showSaveFilePicker(Object.assign({suggestedName:'cronogems-dades.json'},PICK));await useHandle(h,true)}catch(e){}}
 async function reconnect(){if(FH)await useHandle(FH,false)}
 function doExport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='cronogems-dades-'+todayS()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function doImport(f){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(!valid(o))throw 0;S=Object.assign(DEF(),o);save();render();setF('Dades importades.')}catch(e){setF('Aquest fitxer no és de CronoGems.')}};fr.readAsText(f)}
+function doImport(f){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
+ if(o&&o.afegir===true&&Array.isArray(o.marks)){let add=0,dup=0;for(const x of o.marks){if(!x||!K[x.k]||!/^\d{4}-\d{2}-\d{2}$/.test(x.d)){continue}if(S.marks.some(m=>m.k===x.k&&m.d===x.d&&(m.m||0)===(x.m||0))){dup++;continue}const e=Object.assign({},x,{id:uid()});if(e.k==='HX'&&e.c==null)e.c=hxComp(e.m,dayVal(e.d)===0);S.marks.push(e);add++}save();render();setF(`Afegits ${add} registres al calendari`+(dup?` (${dup} ja hi eren i no s'han repetit)`:'')+'.');return}
+ if(!valid(o))throw 0;S=Object.assign(DEF(),o);save();render();setF('Dades importades.')}catch(e){setF('Aquest fitxer no és de CronoGems.')}};fr.readAsText(f)}
 function setF(msg){const el=$('#fbar');if(!el)return;let h='',cl='fbar';
  if(!FSA){h=`<span class="grow">Aquest navegador no pot desar directament al OneDrive. Fes servir <b>Exportar</b> per guardar una còpia a la carpeta del OneDrive i <b>Importar</b> per recuperar-la. Recomanat: Microsoft Edge o Google Chrome.</span>`;cl+=' warnb'}
  else if(FH&&FOK){h=`<span class="grow">● Desant a <b>${esc(FH.name)}</b></span>`;cl+=' okf'}
