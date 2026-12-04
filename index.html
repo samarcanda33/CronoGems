@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 46 58%27%3E%3Crect x=%273%27 y=%272%27 width=%2740%27 height=%276%27/%3E%3Crect x=%273%27 y=%2750%27 width=%2740%27 height=%276%27/%3E%3Cpath d=%27M12 9h22v7l-8 10v6l8 10v7H12v-7l8-10v-6l-8-10z%27 fill=%27%23ad5f00%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<title>CronoGems .:</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE personal work tool, plain and quick
+   IDEA continuous-form green-bar printout with tractor-feed holes, an 80s time ledger
+   PICTURE the weekly calculator's big result readout (DE MÉS / DE MENYS) over the punch sheet
+   COLOUR green-bar paper, near-black ink; blue telework, green plus, red minus, amber flex use, magenta holiday
+   TYPE VT323 display + IBM Plex Mono text
+   LAYOUT three tabs; calculator: readout band then 5 day rows; phone stacks each day as a card */
+:root{color-scheme:light;--bg:#edf2e8;--bar:#dce8d4;--panel:#f9fbf6;--ink:#13201a;--mut:#56685b;--rule:#9db29a;--tt:#1f4fd1;--ok:#0f7d37;--bad:#c42b1c;--warn:#ad5f00;--hol:#a3266b;--int:#fff1c9;--sel:#13201a;--selink:#edf2e8;--hole:#c9d8c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1410;--bar:#142019;--panel:#101a14;--ink:#d3efd7;--mut:#8aa791;--rule:#2f4a37;--tt:#7ea5ff;--ok:#52df7f;--bad:#ff6d5e;--warn:#ffb547;--hol:#ff7cbc;--int:#2b2714;--sel:#d3efd7;--selink:#0d1410;--hole:#060907}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1410;--bar:#142019;--panel:#101a14;--ink:#d3efd7;--mut:#8aa791;--rule:#2f4a37;--tt:#7ea5ff;--ok:#52df7f;--bad:#ff6d5e;--warn:#ffb547;--hol:#ff7cbc;--int:#2b2714;--sel:#d3efd7;--selink:#0d1410;--hole:#060907}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:3px double var(--ink);padding-block:14px 10px}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:54px;flex:none}
+.hd>div:nth-child(2){flex:1 1 200px}
+h1{font:400 50px/.9 VT323,monospace;margin:0}
+h1 span{color:var(--mut)}
+.sub{color:var(--mut);font-size:13px}
+.clock{text-align:right}
+.clock b{font:400 38px/1 VT323,monospace;display:block}
+.sync{font-size:12px;color:var(--mut)}
+.sync.on{color:var(--ok)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-block:12px}
+nav a{color:var(--ink);text-decoration:none;padding:8px 6px;border:2px solid var(--ink);text-align:center;font:400 26px/1 VT323,monospace;background:var(--panel)}
+nav a.on{background:var(--sel);color:var(--selink)}
+main{padding-block:6px 60px}
+.sheet{position:relative;border:2px solid var(--ink);background:repeating-linear-gradient(var(--panel) 0 34px,var(--bar) 34px 68px);padding:0 34px;margin-bottom:16px}
+.sheet::before,.sheet::after{content:"";position:absolute;top:0;bottom:0;width:22px;background:radial-gradient(circle at 11px 17px,var(--hole) 0 5px,transparent 6px) 0 0/22px 34px;border-color:var(--rule);border-style:dashed}
+.sheet::before{left:0;border-width:0 1px 0 0}.sheet::after{right:0;border-width:0 0 0 1px}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 6px;border-bottom:2px solid var(--ink);font:400 26px/1 VT323,monospace}
+button,.btn{font:600 14px "IBM Plex Mono",monospace;color:var(--ink);background:var(--panel);border:2px solid var(--ink);padding:7px 12px;cursor:pointer;min-height:40px}
+button:hover{background:var(--bar)}
+button:active{transform:translate(1px,1px)}
+button.pri{background:var(--sel);color:var(--selink)}
+button.sm{min-height:32px;padding:3px 9px;font-size:13px}
+button.x{border-color:var(--bad);color:var(--bad)}
+input,select{font:16px "IBM Plex Mono",monospace;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);padding:6px 8px}
+input:focus,select:focus{outline:2px solid var(--tt);outline-offset:0}
+input.bad{border-color:var(--bad)}
+input:disabled{opacity:.4}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--ok)}.bad-t{color:var(--bad)}.warn-t{color:var(--warn)}.mut{color:var(--mut)}
+.seg{display:inline-flex;border:2px solid var(--ink);flex-wrap:wrap}
+.seg button{border:0;min-height:36px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--sel);color:var(--selink)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;padding:14px 6px;border-bottom:2px solid var(--ink)}
+.readout div{border-left:3px solid var(--ink);padding-left:10px}
+.readout small{display:block;color:var(--mut);font-size:13px}
+.readout b{font:400 46px/1 VT323,monospace}
+.readout .hero b{font-size:64px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 6px;border-bottom:1px solid var(--rule)}
+.day{display:grid;grid-template-columns:6.6em 11em repeat(4,minmax(4em,5em)) 5em 5em minmax(0,1fr);gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--rule);min-height:68px}
+.day.h{min-height:0;font-size:12px;font-weight:700;color:var(--mut);border-bottom:2px solid var(--ink)}
+.day input{width:100%;text-align:center;padding:5px 2px}
+.day .dn{font:400 26px/1 VT323,monospace}
+.tsel{display:flex;border:1.5px solid var(--ink)}
+.tsel button{flex:1;min-height:34px;padding:2px 0;border:0;font-size:12px}
+.tsel button+button{border-left:1.5px solid var(--ink)}
+.tsel button.on.P{background:var(--sel);color:var(--selink)}
+.tsel button.on.TT{background:var(--tt);color:#fff}
+.tsel button.on.F{background:var(--hol);color:#fff}
+.res{font:400 28px/1 VT323,monospace;text-align:right}
+.note{font-size:12px;color:var(--mut);line-height:1.3}
+.lm{display:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 6px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:14px}
+.mon{border:2px solid var(--ink);background:var(--panel)}
+.mon h3{margin:0;font:400 26px/1 VT323,monospace;padding:4px 8px;border-bottom:2px solid var(--ink);background:var(--bar)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:4px}
+.mg>span{font-size:11px;text-align:center;color:var(--mut)}
+.dc{min-height:38px;padding:1px;border:1px solid transparent;background:transparent;font:500 13px "IBM Plex Mono",monospace;display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.dc em{font-style:normal;font-size:10px;font-weight:700}
+.dc.we{color:var(--mut)}
+.dc.hol{color:var(--hol);font-weight:700;text-decoration:underline}
+.dc.i7{background:var(--int)}
+.dc.today{border:2px solid var(--ink)}
+.dc.vac{background:var(--ok);color:#fff}
+.dc.solt{background:repeating-linear-gradient(45deg,var(--ok) 0 4px,#0a5a28 4px 8px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:4px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border:1px solid var(--rule)}
+.alert{border:2px solid var(--bad);color:var(--bad);padding:8px 12px;margin-bottom:12px;font-weight:600;background:var(--panel)}
+.alert.okb{border-color:var(--ok);color:var(--ok)}
+.yr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.yr h2{font:400 40px/1 VT323,monospace;margin:0 4px}
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:flex;align-items:flex-start;justify-content:center;padding:max(4vh,16px) 16px;overflow-y:auto;z-index:20}
+.modal{background:var(--panel);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);width:min(520px,100%)}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kinds button{text-align:left;font-size:13px}
+.kinds button.on{background:var(--sel);color:var(--selink)}
+.kinds i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.frm{display:grid;gap:8px;margin-top:12px}
+.frm label{display:grid;gap:3px;font-size:13px;font-weight:600}
+.pv{border:1px dashed var(--ink);padding:8px;font-size:14px}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+.lst div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dotted var(--rule);padding:4px 0}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cbox{border:2px solid var(--ink);background:var(--panel)}
+.cbox h3{margin:0;padding:6px 10px;border-bottom:2px solid var(--ink);background:var(--bar);font:400 26px/1 VT323,monospace}
+.cbody{padding:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio small{display:block;color:var(--mut);font-size:12px}
+.trio b{font:400 38px/1 VT323,monospace}
+.trio input{width:100%;font:400 30px/1 VT323,monospace;padding:2px 4px}
+.meter{height:16px;border:2px solid var(--ink);background:var(--bg);display:flex;margin:10px 0 6px}
+.meter i{height:100%}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted var(--rule);font-size:14px}
+.hidden{display:none}
+.sand{animation:fall 1.6s steps(4) infinite}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.sand{animation:none}}
+@media (max-width:860px){
+ .day{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"dn dn ts ts" "a b c d" "v v r r" "nt nt nt nt";row-gap:6px}
+ .day.h{display:none}
+ .day .dn{grid-area:dn}.tsel{grid-area:ts}.day .vv{grid-area:v}.day .res{grid-area:r}.day .note{grid-area:nt}
+ .day .i0{grid-area:a}.day .i1{grid-area:b}.day .i2{grid-area:c}.day .i3{grid-area:d}
+ .lm{display:inline;font-size:12px;color:var(--mut)}
+ .vv{display:flex;align-items:center;gap:6px}.vv input{max-width:6em}
+ .sheet{padding:0 24px}.sheet::before,.sheet::after{width:16px;background:radial-gradient(circle at 8px 17px,var(--hole) 0 4px,transparent 5px) 0 0/16px 34px}
+ h1{font-size:42px}.clock b{font-size:30px}
+ nav a{font-size:20px;padding:8px 2px}
+ .seg{display:flex;width:100%;flex-wrap:nowrap}.seg button{flex:1;font-size:13px;padding:6px 4px}
+}
+
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:2px dashed var(--rule);padding:8px 10px;margin-bottom:12px;font-size:13px}
+.fbar b{font-weight:700}
+.fbar .grow{flex:1 1 220px}
+.fbar.warnb{border-color:var(--warn);border-style:solid}
+.fbar.okf{border-color:var(--ok)}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap hd">
+ <svg class="logo" viewBox="0 0 46 58" aria-label="Rellotge de sorra">
+  <rect x="3" y="2" width="40" height="6" fill="var(--ink)"/><rect x="3" y="50" width="40" height="6" fill="var(--ink)"/>
+  <rect x="6" y="8" width="3" height="42" fill="var(--ink)"/><rect x="37" y="8" width="3" height="42" fill="var(--ink)"/>
+  <path d="M12 9h22v7l-8 10v6l8 10v7H12v-7l8-10v-6l-8-10z" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+  <path d="M14.5 12h17v3l-4 5h-9l-4-5z" fill="var(--warn)"/><path d="M15 47l8-6 8 6z" fill="var(--warn)"/>
+  <g class="sand"><rect x="22" y="27" width="2" height="2" fill="var(--warn)"/><rect x="22" y="33" width="2" height="2" fill="var(--warn)"/></g>
+ </svg>
+ <div><h1>CronoGems <span>.:</span></h1><div class="sub">Control horari personal · tot en HH:MM</div></div>
+ <div class="clock"><b id="clk" class="num">--:--:--</b><span class="sync">versió per a l'ordinador</span></div>
+</div></header>
+<div class="wrap"><nav id="nav"><a href="#calculadora" data-t="calculadora">CALCULADORA</a><a href="#calendari" data-t="calendari">CALENDARI</a><a href="#comptadors" data-t="comptadors">COMPTADORS</a></nav></div>
+<div class="wrap"><div class="fbar" id="fbar"></div></div>
+<main class="wrap" id="app"><p class="mut">Carregant…</p></main>
+<div id="ov"></div>
+
+<script>
+{
+/* ---------- temps: sempre minuts enters ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const fmt=(m,sign)=>{if(m==null||Number.isNaN(m))return '--:--';const s=m<0?'−':(sign&&m>0?'+':'');m=Math.abs(m);return s+p2(Math.floor(m/60))+':'+p2(m%60)};
+function parseHM(v){v=String(v??'').trim().replace('−','-');if(!v)return null;let neg=false;if(v[0]==='-'){neg=true;v=v.slice(1)}let h,m,r=v.match(/^(\d{1,3})[:.h'](\d{2})$/);
+ if(r){h=+r[1];m=+r[2]}else if(/^\d{1,2}$/.test(v)){h=+v;m=0}else if(/^\d{3,4}$/.test(v)){h=+v.slice(0,-2);m=+v.slice(-2)}else return NaN;
+ if(m>59)return NaN;const t=h*60+m;return neg?-t:t}
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>(D(s).getDay()+6)%7;
+const todayS=()=>iso(new Date());
+const dmy=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const yOf=s=>+s.slice(0,4);
+const between=(a,b)=>Math.round((D(b)-D(a))/864e5);
+function addMonths(s,n){const d=D(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return y+'-'+p2(mo)+'-'+p2(da)}
+const DN=['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'];
+const DS=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'];
+const MN=['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- estat ---------- */
+const newCalc=()=>({mode:'ord',days:[0,1,2,3,4].map(i=>({t:[0,3,4].includes(i)?'TT':'P',s:['','','',''],v:null}))});
+const DEF=()=>({v:2,calc:newCalc(),init:{},marks:[]});
+let S=DEF();
+try{const raw=localStorage.getItem('cronogems2');if(raw){const o=JSON.parse(raw);if(o&&o.v===2)S=Object.assign(DEF(),o)}}catch(e){}
+const INIT={vac:23,ap:4050,fhr:1500,mal:900};
+const initOf=y=>Object.assign({},INIT,S.init[y]||{});
+const K={AP:['AP','Assumptes personals','var(--tt)'],VAC:['VAC','Vacances','var(--ok)'],'FLX+':['+FLEX','+Flex (va a la borsa)','var(--ok)'],'FLX-':['COMPENSA FLEX','Compensa Flex (gasto borsa)','var(--warn)'],HX:['+EXTRA','+Extra (hores fetes)','var(--hol)'],HXC:['COMPENSA EXTRA','Compensa Extra','var(--hol)'],MAL:['MALALTIA','Malaltia','var(--bad)'],FEST:['FESTIU','Festiu local','var(--hol)']};
+const SH={AP:'AP',VAC:'V','FLX+':'+F','FLX-':'CF',HX:'+X',HXC:'CX',MAL:'M'};
+const ORDER=['AP','VAC','FLX+','FLX-','HX','HXC','MAL','FEST'];
+
+/* ---------- calendari i valor de cada jornada ---------- */
+const FIXED=[['01-01',"Any Nou"],['01-06',"Reis"],['05-01',"Festa del Treball"],['06-24',"Sant Joan"],['08-15',"L'Assumpció"],['09-11',"Diada"],['09-24',"La Mercè"],['10-12',"Festa Nacional d'Espanya"],['11-01',"Tots Sants"],['12-06',"Constitució"],['12-08',"La Immaculada"],['12-24',"24 de desembre"],['12-25',"Nadal"],['12-26',"Sant Esteve"],['12-30',"30 de desembre"],['12-31',"31 de desembre"]];
+let HC={};
+function hols(y){if(HC[y])return HC[y];const h={};FIXED.forEach(([md,n])=>h[y+'-'+md]=n);const e=easter(y);h[addD(e,-2)]='Divendres Sant';h[addD(e,1)]='Dilluns de Pasqua';
+ S.marks.forEach(m=>{if(m.k==='FEST'&&yOf(m.d)===y)h[m.d]=m.n||'Festiu local'});return HC[y]=h}
+const holName=s=>hols(yOf(s))[s];
+function period(s){const md=+s.slice(5,7)*100+ +s.slice(8);if(md>=601&&md<=930)return 'Estiu';if(md>=1215||md<=110)return 'Nadal';const e=easter(yOf(s));if(s>=addD(e,-6)&&s<=addD(e,1))return 'Setmana Santa';return 'Ordinària'}
+const working=s=>dow(s)<5&&!holName(s);
+function dayVal(s){if(!working(s))return 0;const base=period(s)==='Ordinària'?450:420,md=s.slice(5);return (md==='04-23'||md==='01-05')?base-(base===450?150:120):base}
+const hxComp=(m,fest)=>fest?Math.floor((m*7+2)/4):Math.floor((m*3+1)/2);
+function expOf(d){const a=addMonths(d,4),b=(yOf(d)+1)+'-01-15';return a<b?a:b}
+
+/* ---------- càlculs ---------- */
+function parseSegs(s){let sum=0,has=false,err='';for(let j=0;j<2;j++){const a=parseHM(s[2*j]),b=parseHM(s[2*j+1]);if(a==null&&b==null)continue;if(a==null||b==null||Number.isNaN(a)||Number.isNaN(b)){err='Falta una hora o no és vàlida';continue}if(b<=a){err='Sortida abans de l\'entrada';continue}sum+=b-a;has=true}return{sum,has,err}}
+function calcWeek(){const c=S.calc,def=c.mode==='int'?420:450;let target=0,done=0;
+ const rows=c.days.map(d=>{const v=d.v!=null?d.v:def,t=parseSegs(d.s);let count=0,tgt=0,info='';
+  if(d.t==='F')info='Festiu: no compta';
+  else if(d.t==='TT'){tgt=v;count=t.has?Math.min(t.sum,v):v;info=t.has?(t.sum>v?'Teletreball: '+fmt(t.sum-v)+' no compten':'Teletreball'):'Teletreball: compta '+fmt(v)}
+  else{tgt=v;count=t.sum;if(!t.has)info='Sense marcatges'}
+  if(t.err)info=t.err;target+=tgt;done+=count;return{count,diff:count-tgt,info}});
+ return{rows,target,done,bal:done-target}}
+function vacInfo(y){const days=[...new Set(S.marks.filter(m=>m.k==='VAC'&&yOf(m.d)===y).map(m=>m.d))].sort(),work=days.filter(working),bad=days.filter(d=>!working(d));
+ const blocks=[];let cur=[];for(const d of work){if(cur.length){let n=addD(cur[cur.length-1],1);while(!working(n))n=addD(n,1);if(n===d){cur.push(d);continue}blocks.push(cur)}cur=[d]}if(cur.length)blocks.push(cur);
+ const solt=new Set();blocks.forEach(b=>{if(b.length<5)b.forEach(d=>solt.add(d))});return{used:work.length,solt,soltN:solt.size,bad}}
+const sumK=(k,y)=>S.marks.filter(m=>m.k===k&&yOf(m.d)===y).reduce((n,m)=>n+(m.m||0),0);
+function fhr(){const ev=S.marks.filter(e=>e.k==='FLX+'||e.k==='FLX-').slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.k==='FLX+'?-1:1));const lots=[];let debt=0;
+ for(const e of ev){if(e.k==='FLX+'){const p=Math.min(e.m,debt);debt-=p;lots.push({d:e.d,rem:e.m-p,exp:expOf(e.d)})}else{let r=e.m;for(const l of lots){if(r<=0)break;if(l.rem>0&&l.exp>=e.d){const t=Math.min(r,l.rem);l.rem-=t;r-=t}}debt+=r}}
+ const t=todayS();let avail=0,lost=0;const soon=[];lots.forEach(l=>{if(!l.rem)return;if(l.exp<t)lost+=l.rem;else{avail+=l.rem;if(between(t,l.exp)<=30)soon.push(l)}});return{avail:avail-debt,soon,lost}}
+function counters(y){const hx=S.marks.filter(m=>m.k==='HX'&&yOf(m.d)===y);
+ return{i:initOf(y),v:vacInfo(y),ap:sumK('AP',y),fg:sumK('FLX+',y),fu:sumK('FLX-',y),mal:sumK('MAL',y),hxDone:hx.reduce((n,m)=>n+m.m,0),hxComp:hx.reduce((n,m)=>n+m.c,0),hxc:sumK('HXC',y)}}
+
+/* ---------- desat: navegador + fitxer de dades (OneDrive) ---------- */
+let FH=null,FOK=false,wT=null,writing=false,wAgain=false;
+const FSA='showSaveFilePicker' in window;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('cronogems',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const db=await idb();await new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r();t.onerror=()=>r()})}catch(e){}}
+function save(){HC={};try{localStorage.setItem('cronogems2',JSON.stringify(S))}catch(e){}if(FH&&FOK){clearTimeout(wT);wT=setTimeout(writeFile,500);setF('… desant al fitxer')}}
+async function writeFile(){if(writing){wAgain=true;return}writing=true;try{const w=await FH.createWritable();await w.write(JSON.stringify(S,null,1));await w.close();setF()}catch(e){FOK=false;setF('No s\'ha pogut desar al fitxer. Torna a connectar-lo.')}writing=false;if(wAgain){wAgain=false;writeFile()}}
+function valid(o){return o&&o.v===2&&Array.isArray(o.marks)&&o.calc}
+async function readFile(){const t=await (await FH.getFile()).text();if(!t.trim()){await writeFile();return}const o=JSON.parse(t);if(!valid(o))throw new Error('format');S=Object.assign(DEF(),o);try{localStorage.setItem('cronogems2',JSON.stringify(S))}catch(e){}render()}
+async function useHandle(h,isNew){FH=h;try{if((await h.queryPermission({mode:'readwrite'}))!=='granted'&&(await h.requestPermission({mode:'readwrite'}))!=='granted'){FOK=false;setF();return}FOK=true;await idbSet('fh',h);if(isNew)await writeFile();else await readFile();setF()}catch(e){FOK=false;setF('Aquest fitxer no és de CronoGems o no es pot llegir.')}}
+const PICK={types:[{description:'Dades CronoGems',accept:{'application/json':['.json']}}]};
+async function pickOpen(){try{const[h]=await showOpenFilePicker(PICK);await useHandle(h,false)}catch(e){}}
+async function pickNew(){try{const h=await showSaveFilePicker(Object.assign({suggestedName:'cronogems-dades.json'},PICK));await useHandle(h,true)}catch(e){}}
+async function reconnect(){if(FH)await useHandle(FH,false)}
+function doExport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='cronogems-dades-'+todayS()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function doImport(f){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(!valid(o))throw 0;S=Object.assign(DEF(),o);save();render();setF('Dades importades.')}catch(e){setF('Aquest fitxer no és de CronoGems.')}};fr.readAsText(f)}
+function setF(msg){const el=$('#fbar');if(!el)return;let h='',cl='fbar';
+ if(!FSA){h=`<span class="grow">Aquest navegador no pot desar directament al OneDrive. Fes servir <b>Exportar</b> per guardar una còpia a la carpeta del OneDrive i <b>Importar</b> per recuperar-la. Recomanat: Microsoft Edge o Google Chrome.</span>`;cl+=' warnb'}
+ else if(FH&&FOK){h=`<span class="grow">● Desant a <b>${esc(FH.name)}</b></span>`;cl+=' okf'}
+ else if(FH){h=`<span class="grow">Fitxer de dades: <b>${esc(FH.name)}</b>. Clica per tornar a obrir-lo (el navegador ho demana cada vegada).</span><button class="sm pri" id="f-re">Obrir les meves dades</button>`;cl+=' warnb'}
+ else{h=`<span class="grow">Connecta un fitxer de dades a la carpeta del OneDrive perquè no es perdi res si et canvien l'ordinador.</span><button class="sm pri" id="f-new">Crear fitxer de dades</button><button class="sm" id="f-open">Obrir fitxer existent</button>`;cl+=' warnb'}
+ h+=`<button class="sm" id="f-exp">Exportar</button><label class="btn sm" style="min-height:32px;padding:3px 9px;font-size:13px;display:inline-flex;align-items:center">Importar<input type="file" id="f-imp" accept=".json,application/json" hidden></label>`;
+ if(msg)h=`<span class="grow ${/No |no és/.test(msg)?'bad-t':''}">${esc(msg)}</span>`+h.replace('class="grow"','class="grow" hidden');
+ el.className=cl;el.innerHTML=h}
+async function connect(){setF();if(!FSA)return;const h=await idbGet('fh');if(!h)return;FH=h;try{if((await h.queryPermission({mode:'readwrite'}))==='granted'){FOK=true;await readFile()}}catch(e){FOK=false}setF()}
+document.addEventListener('click',ev=>{const id=ev.target.id;if(id==='f-new')pickNew();else if(id==='f-open')pickOpen();else if(id==='f-re')reconnect();else if(id==='f-exp')doExport()});
+document.addEventListener('change',ev=>{if(ev.target.id==='f-imp'&&ev.target.files[0])doImport(ev.target.files[0])});
+
+/* ---------- vistes ---------- */
+let TAB='calculadora',CY=yOf(todayS()),CTY=CY;
+const app=$('#app');
+function render(){HC={};document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===TAB));({calculadora:vCalc,calendari:vCal,comptadors:vCnt})[TAB]()}
+
+function vCalc(){const c=S.calc,def=c.mode==='int'?420:450,fri=addD(todayS(),4-dow(todayS()));
+ app.innerHTML=`<div class="sheet"><div class="st"><span>CALCULADORA SETMANAL</span><button class="sm" id="clr">Netejar marcatges</button></div>
+ <div class="readout" id="ro"></div>
+ <div class="ctl"><span class="seg"><button data-mode="ord" class="${c.mode==='ord'?'on':''}">Jornada ordinària</button><button data-mode="int" class="${c.mode==='int'?'on':''}">Jornada intensiva</button></span>
+  <span class="mut" style="font-size:13px">Cada dia val <b class="num">${fmt(def)}</b> · setmana <b class="num">${fmt(def*5)}</b></span></div>
+ <div class="day h"><span>Dia</span><span>Tipus de dia</span><span>Entrada</span><span>Sortida</span><span>Entrada 2</span><span>Sortida 2</span><span>Val</span><span style="text-align:right">Fet</span><span></span></div>
+ ${c.days.map((d,i)=>`<div class="day"><span class="dn">${DN[i]}</span>
+  <span class="tsel">${[['P','PRES','Presencial'],['TT','TT','Teletreball'],['F','FEST','Festiu']].map(([k,l,t])=>`<button class="${k} ${d.t===k?'on':''}" data-ty="${i}|${k}" title="${t}" aria-pressed="${d.t===k}">${l}</button>`).join('')}</span>
+  ${[0,1,2,3].map(j=>`<input class="i${j}" data-seg="${i}|${j}" value="${esc(d.s[j])}" placeholder="--:--" inputmode="numeric" autocomplete="off" aria-label="${DN[i]} ${j%2?'sortida':'entrada'} ${j<2?1:2}" ${d.t==='F'?'disabled':''}>`).join('')}
+  <span class="vv"><span class="lm">Val</span><input data-val="${i}" value="${d.v!=null?fmt(d.v):''}" placeholder="${fmt(def)}" inputmode="numeric" aria-label="Valor del ${DN[i]}" ${d.t==='F'?'disabled':''}></span>
+  <span class="res num" id="r${i}"></span><span class="note" id="n${i}"></span></div>`).join('')}
+ <div class="acts"><label class="mut" style="font-size:13px">Apuntar-ho al calendari el dia <input type="date" id="dt" value="${fri}"></label><span id="sendb" class="acts" style="padding:0"></span></div></div>
+ <p class="mut" style="font-size:13px">Escriu les hores com 8:05, 805 o 8.05. Un dia de teletreball compta el que val (no cal marcar-lo) i mai pot donar hores de més. El «Val» de cada dia es pot canviar a mà; buit = valor de la jornada.</p>`;
+ upCalc()}
+function upCalc(){const w=calcWeek();w.rows.forEach((r,i)=>{$('#r'+i).innerHTML=S.calc.days[i].t==='F'?'<span class="mut">—</span>':`${fmt(r.count)}<br><span class="${r.diff>0?'ok':r.diff<0?'bad-t':'mut'}" style="font-size:20px">${fmt(r.diff,1)}</span>`;$('#n'+i).textContent=r.info});
+ const b=w.bal;$('#ro').innerHTML=`<div><small>Fet</small><b class="num">${fmt(w.done)}</b></div><div><small>Havia de fer</small><b class="num">${fmt(w.target)}</b></div><div class="hero"><small>${b>=0?'DE MÉS':'DE MENYS'}</small><b class="num ${b>0?'ok':b<0?'bad-t':''}">${fmt(b,1)}</b></div>`;
+ $('#sendb').innerHTML=b>0?`<button class="pri" data-send="FLX+">Apuntar ${fmt(b)} com a +FLEX</button><button data-send="HX">com a +EXTRA</button>`:b<0?`<button class="pri" data-send="FLX-">Apuntar ${fmt(-b)} com a COMPENSA FLEX</button>`:''}
+
+function vCal(){const y=CY,t=todayS(),vi=vacInfo(y),i=initOf(y),byD={};let h='';
+ S.marks.forEach(m=>(byD[m.d]=byD[m.d]||[]).push(m));
+ for(let m=0;m<12;m++){const first=y+'-'+p2(m+1)+'-01',nd=new Date(y,m+1,0).getDate();let cells=DS.map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(dow(first));
+  for(let d=1;d<=nd;d++){const s=y+'-'+p2(m+1)+'-'+p2(d),hn=holName(s),ms=(byD[s]||[]).filter(x=>x.k!=='FEST'),v=dayVal(s),vac=ms.some(x=>x.k==='VAC'),o=ms.filter(x=>x.k!=='VAC');
+   const cl=['dc',dow(s)>4?'we':'',hn?'hol':'',v===420?'i7':'',s===t?'today':'',vac?'vac':'',vi.solt.has(s)?'solt':''].join(' ');
+   const tip=[DN[dow(s)]+' '+dmy(s),hn,working(s)?'val '+fmt(v):'no laborable',period(s),...ms.map(x=>K[x.k][0]+(x.m?' '+fmt(x.m):''))].filter(Boolean).join(' · ');
+   const mk=o.length?`<em style="color:${vac?'#fff':K[o[0].k][2]}">${SH[o[0].k]}${o.length>1?'+':''}</em>`:(vac?'<em>V</em>':'');
+   cells+=`<button class="${cl}" data-day="${s}" title="${esc(tip)}" aria-label="${esc(tip)}">${d}${mk}</button>`}
+  h+=`<div class="mon"><h3>${MN[m]}</h3><div class="mg">${cells}</div></div>`}
+ const al=[];if(vi.used>i.vac)al.push(`Tens ${vi.used} dies de vacances marcats i només en tens ${i.vac}.`);
+ if(vi.soltN>7)al.push(`Tens ${vi.soltN} dies solts i el màxim és 7. La resta han d'anar en blocs d'almenys 5 dies laborables seguits.`);
+ if(vi.bad.length)al.push('Vacances en dia no laborable: '+vi.bad.map(dmy).join(', ')+'.');
+ const ys=[];for(let k=2026;k<=Math.max(2030,yOf(t)+4);k++)ys.push(k);
+ app.innerHTML=`<div class="yr"><button data-cy="-1" aria-label="Any anterior">◄</button><h2>${y}</h2><button data-cy="1" aria-label="Any següent">►</button>${ys.map(k=>`<button class="sm ${k===y?'pri':''}" data-cyset="${k}">${k}</button>`).join('')}</div>
+ ${al.length?`<div class="alert">▲ ${al.join('<br>▲ ')}</div>`:`<div class="alert okb">✓ Vacances ${y}: ${vi.used} de ${i.vac} dies marcats · ${vi.soltN} de 7 solts</div>`}
+ <div class="legend"><span><i style="background:var(--panel)"></i>dia de 7:30</span><span><i style="background:var(--int)"></i>dia de 7:00 (estiu, Nadal, Setmana Santa)</span><span style="color:var(--hol);font-weight:700;text-decoration:underline">festiu</span><span><i style="background:var(--ok)"></i>vacances</span><span><i style="background:repeating-linear-gradient(45deg,var(--ok) 0 3px,#0a5a28 3px 6px)"></i>vacances soltes</span><span>AP · +F · CF · +X · CX · M</span></div>
+ <div class="cal">${h}</div><p class="mut" style="font-size:13px">Clica un dia per marcar-hi AP, VAC, +FLEX, COMPENSA FLEX, +EXTRA, COMPENSA EXTRA o MALALTIA.</p>`}
+
+function meter(used,total,col){const p=total?Math.min(100,Math.max(0,used/total*100)):0;return `<div class="meter"><i style="width:${p.toFixed(1)}%;background:${col}"></i></div>`}
+function box(title,key,unit,init,used,usedLbl,extra){const act=init-used,f=unit==='d'?(x=>x+' d'):fmt;
+ return `<div class="cbox"><h3>${title}</h3><div class="cbody"><div class="trio"><div><small>Saldo inicial</small><input data-init="${key}|${unit}" value="${unit==='d'?init:fmt(init)}" aria-label="Saldo inicial ${title}"></div><div><small>${usedLbl}</small><b class="num">${f(used)}</b></div><div><small>Saldo actual</small><b class="num ${act<0?'bad-t':'ok'}">${f(act)}</b></div></div>${meter(used,init,act<0?'var(--bad)':'var(--ink)')}${extra||''}</div></div>`}
+function vCnt(){const y=CTY,c=counters(y),f=fhr(),hp=c.hxComp-c.hxc;
+ const vx=`<div class="kv"><span>Dies solts</span><b class="${c.v.soltN>7?'bad-t':''}">${c.v.soltN} / 7</b></div><div class="kv"><span>Dies en blocs de 5 o més</span><b>${c.v.used-c.v.soltN}</b></div>${c.v.soltN>7?'<div class="kv bad-t">▲ Massa dies solts</div>':''}`;
+ const fx=`<div class="kv"><span>COMPENSA FLEX ${y}</span><b>${fmt(c.fu)}</b></div><div class="kv"><span><b>Borsa disponible per gastar</b></span><b class="${f.avail<0?'bad-t':'ok'}" style="font-size:18px">${fmt(f.avail)}</b></div>${f.soon.map(l=>`<div class="kv warn-t"><span>■ ${fmt(l.rem)} del ${dmy(l.d)} caduquen el ${dmy(l.exp)}</span></div>`).join('')}${f.lost?`<div class="kv bad-t"><span>▲ Caducat sense gastar</span><b>${fmt(f.lost)}</b></div>`:''}<p class="mut" style="font-size:12px;margin:6px 0 0">Saldo actual = el que encara pots fer de +FLEX aquest any. Cada +FLEX s'ha de gastar en 4 mesos i com a molt el 15/01 de l'any següent.</p>`;
+ app.innerHTML=`<div class="yr"><button data-cty="-1" aria-label="Any anterior">◄</button><h2>Comptadors ${y}</h2><button data-cty="1" aria-label="Any següent">►</button></div>
+ <div class="cnt">${box('VACANCES','vac','d',c.i.vac,c.v.used,'Gaudits',vx)}${box('ASSUMPTES PERSONALS','ap','m',c.i.ap,c.ap,'Gastat')}${box('FLEXIBILITAT RECUPERABLE','fhr','m',c.i.fhr,c.fg,'+FLEX fet',fx)}${box('MALALTIA','mal','m',c.i.mal,c.mal,'Gastat')}
+ <div class="cbox"><h3>HORES EXTRA</h3><div class="cbody"><div class="trio"><div><small>Fetes</small><b class="num">${fmt(c.hxDone)}</b></div><div><small>A compensar</small><b class="num">${fmt(c.hxComp)}</b></div><div><small>Saldo actual</small><b class="num ${hp<0?'bad-t':'ok'}">${fmt(hp)}</b></div></div>${meter(c.hxc,c.hxComp,'var(--hol)')}<div class="kv"><span>Compensades</span><b>${fmt(c.hxc)}</b></div><p class="mut" style="font-size:12px;margin:6px 0 0">1:00 en dia laborable = 1:30 · 1:00 en festiu o cap de setmana = 1:45.</p></div></div></div>
+ <p class="mut" style="font-size:13px">Pots canviar el saldo inicial de cada any escrivint-hi a sobre.</p>`}
+
+/* ---------- marcar un dia ---------- */
+let SEL=null;
+function openDay(s){SEL=null;const ms=S.marks.filter(m=>m.d===s),hn=holName(s);
+ $('#ov').innerHTML=`<div class="ov" id="ovb"><div class="modal" role="dialog" aria-label="Marcar dia"><div class="st" style="padding:8px 12px;background:var(--bar)"><span>${DN[dow(s)]} ${dmy(s)}</span><button class="sm" data-close>Tancar ✕</button></div><div style="padding:12px">
+ <p style="margin:0 0 10px">${hn?'<b style="color:var(--hol)">'+esc(hn)+'</b> · ':''}${working(s)?'Aquest dia val <b>'+fmt(dayVal(s))+'</b> ('+period(s)+')':'No laborable'}</p>
+ ${ms.length?`<div class="lst" style="margin-bottom:10px">${ms.map(m=>`<div><span style="color:${K[m.k][2]};font-weight:600">${K[m.k][0]}${m.m?' '+fmt(m.m):''}${m.k==='HX'?' → '+fmt(m.c)+' a compensar':''}${m.n?' · '+esc(m.n):''}</span><button class="sm x" data-del="${m.id}">Treure</button></div>`).join('')}</div>`:''}
+ <div class="kinds">${ORDER.map(k=>`<button data-kind="${k}"><i style="background:${K[k][2]}"></i>${K[k][1]}</button>`).join('')}</div>
+ <div class="frm hidden" id="frm"><label id="lm">Hores o minuts (HH:MM)<input id="fm" placeholder="0:30" inputmode="numeric" autocomplete="off"></label><label id="ld2">Fins al dia (opcional, per a diversos dies)<input type="date" id="fd2" value="${s}"></label><label id="lnn">Nom del festiu<input id="fn" maxlength="60"></label><div class="pv" id="pv"></div><div class="err" id="er"></div><button class="pri" id="fok">Desar</button></div>
+ </div></div></div>`;$('#ov').dataset.day=s}
+function pick(k){SEL=k;document.querySelectorAll('.kinds button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#frm').classList.remove('hidden');
+ $('#lm').classList.toggle('hidden',k==='VAC'||k==='FEST');$('#ld2').classList.toggle('hidden',k!=='VAC');$('#lnn').classList.toggle('hidden',k!=='FEST');pv();(k==='VAC'?$('#fd2'):k==='FEST'?$('#fn'):$('#fm')).focus()}
+function pv(){const s=$('#ov').dataset.day,k=SEL;if(!k)return;const m=parseHM($('#fm').value),c=counters(yOf(s));let t='';
+ if(k==='VAC'){const d2=$('#fd2').value||s;let n=0;for(let x=s;x<=d2;x=addD(x,1))if(working(x)&&!S.marks.some(q=>q.k==='VAC'&&q.d===x))n++;t=d2<s?'Data final anterior':`${n} dies laborables nous · et quedaran ${c.i.vac-c.v.used-n} dies`}
+ else if(k==='FEST')t='Aquest dia passarà a ser festiu (val 0:00)';
+ else if(m>0){const fest=dayVal(s)===0,fa=fhr().avail;t={AP:`AP: ${fmt(c.i.ap-c.ap)} − ${fmt(m)} = <b>${fmt(c.i.ap-c.ap-m)}</b>`,'FLX+':`Borsa: ${fmt(fa)} + ${fmt(m)} = <b>${fmt(fa+m)}</b> disponibles`,'FLX-':`Borsa: ${fmt(fa)} − ${fmt(m)} = <b class="${fa-m<0?'bad-t':''}">${fmt(fa-m)}</b>`,HX:`${fmt(m)} fetes en dia ${fest?'festiu (×1:45)':'laborable (×1:30)'} = <b>${fmt(hxComp(m,fest))}</b> a compensar`,HXC:`Extra: ${fmt(c.hxComp-c.hxc)} − ${fmt(m)} = <b>${fmt(c.hxComp-c.hxc-m)}</b>`,MAL:`Malaltia: ${fmt(c.i.mal-c.mal)} − ${fmt(m)} = <b>${fmt(c.i.mal-c.mal-m)}</b>`}[k]}
+ else t='Escriu les hores en HH:MM (ex. 1:30 o 0:45)';$('#pv').innerHTML=t;$('#er').textContent=''}
+function saveMark(){const s=$('#ov').dataset.day,k=SEL,er=$('#er');if(!k)return;
+ if(k==='VAC'){const d2=$('#fd2').value||s;if(d2<s){er.textContent='La data final és anterior';return}let n=0;for(let x=s;x<=d2;x=addD(x,1))if(working(x)&&!S.marks.some(m=>m.k==='VAC'&&m.d===x)){S.marks.push({id:uid(),k,d:x});n++}if(!n){er.textContent='No hi ha cap dia laborable nou en aquest interval';return}}
+ else if(k==='FEST')S.marks.push({id:uid(),k,d:s,n:$('#fn').value.trim()||'Festiu local'});
+ else{const m=parseHM($('#fm').value);if(!(m>0)){er.textContent='Hores no vàlides. Usa HH:MM, per exemple 1:30';return}if(k==='AP'&&m<30){er.textContent='L\'AP mínim és de 0:30';return}
+  const y=yOf(s);if(k==='FLX+'&&sumK('FLX+',y)+m>initOf(y).fhr){er.textContent='Superes el límit anual de '+fmt(initOf(y).fhr)+' (et queden '+fmt(initOf(y).fhr-sumK('FLX+',y))+')';return}
+  const e={id:uid(),k,d:s,m};if(k==='HX')e.c=hxComp(m,dayVal(s)===0);S.marks.push(e)}
+ save();$('#ov').innerHTML='';render()}
+function sendCalc(k){const w=calcWeek(),m=Math.abs(w.bal),d=$('#dt').value;if(!m||!d)return;const y=yOf(d);
+ if(k==='FLX+'&&sumK('FLX+',y)+m>initOf(y).fhr){$('#sendb').innerHTML='<span class="bad-t">Superes el límit anual de flexibilitat ('+fmt(initOf(y).fhr-sumK('FLX+',y))+' disponibles)</span>';return}
+ const e={id:uid(),k,d,m,n:'Calculadora setmanal'};if(k==='HX')e.c=hxComp(m,dayVal(d)===0);S.marks.push(e);save();
+ $('#sendb').innerHTML=`<span class="ok">✓ Apuntat ${K[k][0]} ${fmt(m)} el ${dmy(d)}</span>`}
+
+/* ---------- esdeveniments ---------- */
+document.addEventListener('click',ev=>{if(ev.target.id==='ovb'){$('#ov').innerHTML='';return}const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.mode){S.calc.mode=ds.mode;save();vCalc()}
+ else if(ds.ty){const[i,k]=ds.ty.split('|');S.calc.days[+i].t=k;save();vCalc()}
+ else if(b.id==='clr'){S.calc.days.forEach(d=>d.s=['','','','']);save();vCalc()}
+ else if(ds.send)sendCalc(ds.send);
+ else if(ds.day)openDay(ds.day);
+ else if(ds.kind)pick(ds.kind);
+ else if(b.id==='fok')saveMark();
+ else if(ds.close!=null)$('#ov').innerHTML='';
+ else if(ds.del){if(b.dataset.armed){const s=$('#ov').dataset.day;S.marks=S.marks.filter(m=>m.id!==ds.del);save();render();openDay(s)}else{b.dataset.armed=1;b.textContent='Segur?'}}
+ else if(ds.cy){CY+=+ds.cy;render()}else if(ds.cyset){CY=+ds.cyset;render()}else if(ds.cty){CTY+=+ds.cty;render()}});
+document.addEventListener('change',ev=>{const el=ev.target,ds=el.dataset;
+ if(ds.seg){const[i,j]=ds.seg.split('|').map(Number),v=parseHM(el.value);if(Number.isNaN(v)||(v!=null&&(v<0||v>1440))){el.classList.add('bad');return}el.classList.remove('bad');el.value=v==null?'':fmt(v);S.calc.days[i].s[j]=el.value;save();upCalc()}
+ else if(ds.val){const i=+ds.val,v=parseHM(el.value);if(Number.isNaN(v)||(v!=null&&v<0)){el.classList.add('bad');return}el.classList.remove('bad');S.calc.days[i].v=v;el.value=v==null?'':fmt(v);save();upCalc()}
+ else if(ds.init){const[k,u]=ds.init.split('|'),v=u==='d'?parseInt(el.value,10):parseHM(el.value);if(v==null||Number.isNaN(v)||v<0){el.classList.add('bad');return}S.init[CTY]=Object.assign({},S.init[CTY],{[k]:v});save();render()}});
+document.addEventListener('input',ev=>{if(['fm','fd2'].includes(ev.target.id))pv()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('#ov').innerHTML='';if(ev.key==='Enter'&&ev.target.closest('.modal')&&ev.target.tagName==='INPUT'){ev.preventDefault();saveMark()}});
+function route(){const h=location.hash.slice(1);if(['calculadora','calendari','comptadors'].includes(h))TAB=h;render()}
+window.addEventListener('hashchange',route);
+const tick=()=>{const d=new Date();$('#clk').textContent=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};tick();setInterval(tick,1000);
+route();connect();
+}
+</script>
+
+</body>
+</html>
