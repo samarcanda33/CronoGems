@@ -96,8 +96,12 @@ input:disabled{opacity:.4}
 .dd summary::-webkit-details-marker{display:none}
 .dd[open] summary{background:var(--bar)}
 .ddb{position:absolute;z-index:5;top:100%;left:0;background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;display:grid;gap:6px;min-width:240px}
+.ddb{min-width:min(400px,calc(100vw - 40px))}
+.per{display:grid;gap:6px;padding:8px 0;border-bottom:1px dotted var(--rule)}
+.inl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.per input[type=date]{padding:3px 4px;font-size:14px}
 .ddb label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
-.ddb input{width:18px;height:18px}
+.ddb input[type=checkbox]{width:18px;height:18px}
 .dc.solt{background:repeating-linear-gradient(45deg,var(--ok) 0 4px,#0a5a28 4px 8px)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:4px 0 12px}
 .legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border:1px solid var(--rule)}
@@ -163,7 +167,7 @@ input:disabled{opacity:.4}
   <g class="sand"><rect x="22" y="27" width="2" height="2" fill="var(--warn)"/><rect x="22" y="33" width="2" height="2" fill="var(--warn)"/></g>
  </svg>
  <div><h1>CronoGems <span>.:</span></h1><div class="sub">Control horari personal · tot en HH:MM</div></div>
- <div class="clock"><b id="clk" class="num">--:--:--</b><span class="sync">versió per a l'ordinador · v1.6</span></div>
+ <div class="clock"><b id="clk" class="num">--:--:--</b><span class="sync">versió per a l'ordinador · v1.7</span></div>
 </div></header>
 <div class="wrap"><nav id="nav"><a href="#calculadora" data-t="calculadora">CALCULADORA</a><a href="#calendari" data-t="calendari">CALENDARI</a><a href="#comptadors" data-t="comptadors">COMPTADORS</a></nav></div>
 <div class="wrap"><div class="fbar" id="fbar"></div></div>
@@ -216,7 +220,9 @@ function period(s){const md=+s.slice(5,7)*100+ +s.slice(8);if(md>=601&&md<=930)r
 const working=s=>dow(s)<5&&!holName(s);
 function dayVal(s){if(!working(s))return 0;const base=period(s)==='Ordinària'?450:420,md=s.slice(5);return (md==='04-23'||md==='01-05')?base-(base===450?150:120):base}
 const hasMark=(k,s)=>S.marks.some(m=>m.k===k&&m.d===s);
-function isTT(s){if(!working(s)||hasMark('VAC',s))return false;if(hasMark('TT',s))return true;if(hasMark('NOTT',s))return false;return (S.ttDays||[]).includes(dow(s))}
+function pers(){if(!Array.isArray(S.ttPer)||!S.ttPer.length)S.ttPer=[{from:'',to:'',days:(S.ttDays||[0,3,4]).slice()}];return S.ttPer}
+function ttDaysOn(s){const p=pers().filter(p=>(!p.from||p.from<=s)&&(!p.to||s<=p.to)).sort((a,b)=>(b.from||'')<(a.from||'')?-1:1)[0];return p?p.days:[]}
+function isTT(s){if(!working(s)||hasMark('VAC',s))return false;if(hasMark('TT',s))return true;if(hasMark('NOTT',s))return false;return ttDaysOn(s).includes(dow(s))}
 const hxComp=(m,fest)=>fest?Math.floor((m*7+2)/4):Math.floor((m*3+1)/2);
 function expOf(d){const a=addMonths(d,4),b=(yOf(d)+1)+'-01-15';return a<b?a:b}
 
@@ -308,7 +314,7 @@ function vCal(){const y=CY,t=todayS(),vi=vacInfo(y),i=initOf(y),byD={};let h='';
  if(vi.bad.length)al.push('Vacances en dia no laborable: '+vi.bad.map(dmy).join(', ')+'.');
  const ys=[];for(let k=2026;k<=Math.max(2030,yOf(t)+4);k++)ys.push(k);
  app.innerHTML=`<div class="yr"><button data-cy="-1" aria-label="Any anterior">◄</button><h2>${y}</h2><button data-cy="1" aria-label="Any següent">►</button>${ys.map(k=>`<button class="sm ${k===y?'pri':''}" data-cyset="${k}">${k}</button>`).join('')}</div>
- <div class="yr"><details class="dd"><summary>Dies de teletreball: <b>${(S.ttDays||[]).length?S.ttDays.slice().sort().map(i=>DS[i]).join(', '):'cap'}</b> ▾</summary><div class="ddb">${[0,1,2,3,4].map(i=>`<label><input type="checkbox" data-ttd="${i}" ${(S.ttDays||[]).includes(i)?'checked':''}> ${DN[i]}</label>`).join('')}<small class="mut">Surten amb cercle tot l'any. Els festius i les vacances no.</small></div></details><button id="ttmode" class="${TTM?'pri':''}" aria-pressed="${TTM}">◯ Canviar un dia concret${TTM?': ACTIU (clica els dies)':''}</button></div>
+ <div class="yr"><details class="dd"><summary>Dies de teletreball: <b>${(()=>{const d=ttDaysOn(todayS());return d.length?d.slice().sort().map(i=>DS[i]).join(', '):'cap'})()}</b> ▾</summary><div class="ddb">${pers().map((p,i)=>`<div class="per"><div class="inl"><span>Des del</span><input type="date" data-pf="${i}" value="${p.from||''}" aria-label="Inici del període"><span>fins al</span><input type="date" data-pt="${i}" value="${p.to||''}" aria-label="Fi del període"></div><div class="inl">${[0,1,2,3,4].map(d=>`<label><input type="checkbox" data-ttd="${i}|${d}" ${p.days.includes(d)?'checked':''}> ${DS[d]}</label>`).join('')}${pers().length>1?`<button class="sm x" data-pdel="${i}">Treure</button>`:''}</div></div>`).join('')}<div class="inl" style="border-top:2px solid var(--ink);padding-top:8px"><span>Canviar els dies a partir del</span><input type="date" id="pnew"><button class="sm pri" id="padd">Afegir</button></div><small class="mut">«Des del» buit = des de sempre. «Fins al» buit = sense data de fi. Cada període manté els seus cercles al calendari. Els festius i les vacances no en tenen.</small></div></details><button id="ttmode" class="${TTM?'pri':''}" aria-pressed="${TTM}">◯ Canviar un dia concret${TTM?': ACTIU (clica els dies)':''}</button></div>
  ${al.length?`<div class="alert">▲ ${al.join('<br>▲ ')}</div>`:`<div class="alert okb">✓ Vacances ${y}: ${vi.used} de ${i.vac} dies marcats · ${vi.soltN} de 7 solts</div>`}
  <div class="legend"><span><i style="background:var(--panel)"></i>dia de 7:30</span><span><i style="background:var(--int)"></i>dia de 7:00 (estiu, Nadal, Setmana Santa)</span><span style="color:var(--hol);font-weight:700;text-decoration:underline">festiu</span><span><i style="background:var(--ok)"></i>vacances</span><span><i style="background:repeating-linear-gradient(45deg,var(--ok) 0 3px,#0a5a28 3px 6px)"></i>vacances soltes</span><span><i style="border:2px solid var(--tt);border-radius:50%"></i>teletreball</span><span>AP · +F · CF · +X · CX · M</span></div>
  <div class="cal">${h}</div><p class="mut" style="font-size:13px">Tria els teus dies de teletreball al desplegable. Per a una excepció, activa «Canviar un dia concret» i clica el dia. Sense activar-lo, clica un dia per marcar-hi teletreball, AP, VAC, +FLEX, COMPENSA FLEX, +EXTRA, COMPENSA EXTRA o MALALTIA.</p>`}
@@ -354,7 +360,7 @@ function sendCalc(k){const w=calcWeek(),m=Math.abs(w.bal),d=$('#dt').value;if(!m
  const e={id:uid(),k,d,m,n:'Calculadora setmanal'};if(k==='HX')e.c=hxComp(m,dayVal(d)===0);S.marks.push(e);save();
  $('#sendb').innerHTML=`<span class="ok">✓ Apuntat ${K[k][0]} ${fmt(m)} el ${dmy(d)}</span>`}
 
-function toggleTT(s){if(!working(s))return;const rm=k=>{S.marks=S.marks.filter(m=>!(m.k===k&&m.d===s))};const def=(S.ttDays||[]).includes(dow(s));if(isTT(s)){rm('TT');if(def)S.marks.push({id:uid(),k:'NOTT',d:s})}else{rm('NOTT');if(!def)S.marks.push({id:uid(),k:'TT',d:s})}save();render()}
+function toggleTT(s){if(!working(s))return;const rm=k=>{S.marks=S.marks.filter(m=>!(m.k===k&&m.d===s))};const def=ttDaysOn(s).includes(dow(s));if(isTT(s)){rm('TT');if(def)S.marks.push({id:uid(),k:'NOTT',d:s})}else{rm('NOTT');if(!def)S.marks.push({id:uid(),k:'TT',d:s})}save();render()}
 
 /* ---------- esdeveniments ---------- */
 document.addEventListener('click',ev=>{if(ev.target.id==='ovb'){$('#ov').innerHTML='';return}const b=ev.target.closest('button');if(!b)return;const ds=b.dataset;
@@ -364,13 +370,18 @@ document.addEventListener('click',ev=>{if(ev.target.id==='ovb'){$('#ov').innerHT
  else if(ds.send)sendCalc(ds.send);
  else if(ds.day){if(TTM)toggleTT(ds.day);else openDay(ds.day)}
  else if(b.id==='ttmode'){TTM=!TTM;render()}
+ else if(b.id==='padd'){const d=$('#pnew').value;if(!d)return;const P=pers(),cur=P.filter(p=>(!p.from||p.from<d)&&(!p.to||p.to>=d));cur.forEach(p=>p.to=addD(d,-1));const last=ttDaysOn(addD(d,-1));P.push({from:d,to:'',days:last.slice()});P.sort((a,b)=>(a.from||'')<(b.from||'')?-1:1);save();render();const e=document.querySelector('.dd');if(e)e.open=true}
+ else if(ds.pdel!=null){if(b.dataset.armed){pers().splice(+ds.pdel,1);save();render();const e=document.querySelector('.dd');if(e)e.open=true}else{b.dataset.armed=1;b.textContent='Segur?'}}
  else if(ds.kind)pick(ds.kind);
  else if(b.id==='fok')saveMark();
  else if(ds.close!=null)$('#ov').innerHTML='';
  else if(ds.del){if(b.dataset.armed){const s=$('#ov').dataset.day;S.marks=S.marks.filter(m=>m.id!==ds.del);save();render();openDay(s)}else{b.dataset.armed=1;b.textContent='Segur?'}}
  else if(ds.cy){CY+=+ds.cy;render()}else if(ds.cyset){CY=+ds.cyset;render()}else if(ds.cty){CTY+=+ds.cty;render()}});
 document.addEventListener('change',ev=>{const el=ev.target,ds=el.dataset;
- if(ds.ttd!=null){const i=+ds.ttd,a=S.ttDays||[];S.ttDays=el.checked?[...new Set([...a,i])].sort():a.filter(x=>x!==i);save();render();const d=document.querySelector('.dd');if(d)d.open=true;return}
+ const reopen=()=>{save();render();const d=document.querySelector('.dd');if(d)d.open=true};
+ if(ds.ttd!=null){const[i,d]=ds.ttd.split('|').map(Number),p=pers()[i];p.days=el.checked?[...new Set([...p.days,d])].sort():p.days.filter(x=>x!==d);reopen();return}
+ if(ds.pf!=null){pers()[+ds.pf].from=el.value||'';reopen();return}
+ if(ds.pt!=null){pers()[+ds.pt].to=el.value||'';reopen();return}
  if(ds.seg){const[i,j]=ds.seg.split('|').map(Number),v=parseHM(el.value);if(Number.isNaN(v)||(v!=null&&(v<0||v>1440))){el.classList.add('bad');return}el.classList.remove('bad');el.value=v==null?'':fmt(v);S.calc.days[i].s[j]=el.value;save();upCalc()}
  else if(ds.val){const i=+ds.val,v=parseHM(el.value);if(Number.isNaN(v)||(v!=null&&v<0)){el.classList.add('bad');return}el.classList.remove('bad');S.calc.days[i].v=v;el.value=v==null?'':fmt(v);save();upCalc()}
  else if(ds.init){const[k,u]=ds.init.split('|'),v=u==='d'?parseInt(el.value,10):parseHM(el.value);if(v==null||Number.isNaN(v)||v<0){el.classList.add('bad');return}S.init[CTY]=Object.assign({},S.init[CTY],{[k]:v});save();render()}});
